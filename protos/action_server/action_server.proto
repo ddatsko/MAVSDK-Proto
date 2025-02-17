@@ -93,7 +93,7 @@ message LandResponse {
 
 message RebootResponse {
     ActionServerResult action_server_result = 1;
-    bool reboot = 2;
+    Reboot reboot = 2;
 }
 
 message ShutdownResponse {
@@ -138,6 +138,14 @@ message AllowableFlightModes {
 message ArmDisarm {
     bool arm = 1; // Should vehicle arm
     bool force = 2; // Should arm override pre-flight checks
+}
+
+// Arming message type
+message Reboot {
+    uint32 autopilot = 1; // Autopilot action
+    uint32 companion = 2; // Companion computer action
+    uint32 component_action = 3; // Additional component action
+    uint32 component_id = 4; // Additional component ID
 }
 
 /*
