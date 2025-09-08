@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package mavsdk.rpc.tunnel;
+
+import "mavsdk_options.proto";
+
+option java_package = "io.mavsdk.tunnel";
+option java_outer_classname = "TunnelProto";
+
+/**
+ * Allow sending and receiving TUNNEL mavlink messages.
+ * 
+ * The TUNNEL message allows for arbitrary data to be tunneled through the MAVLink protocol,
+ * enabling custom communication between systems.
+ */
+service TunnelService {
+    /*
+     * Send a TUNNEL message with custom payload data.
+     */
+    rpc SendTunnelMessage(SendTunnelMessageRequest) returns(SendTunnelMessageResponse) { option (mavsdk.options.async_type) = SYNC; }
+
+    /*
+     * Subscribe to incoming TUNNEL messages.
+     * 
+     * This allows registering a callback to receive TUNNEL messages from the vehicle.
+     */
+    rpc SubscribeTunnelMessage(SubscribeTunnelMessageRequest) returns(stream TunnelMessageResponse) { option (mavsdk.options.async_type) = ASYNC; }
+}
+
+message SendTunnelMessageRequest {
+    uint32 target_system = 1; // Target system ID (uint8 in mavlink)
+    uint32 target_component = 2; // Target component ID (uint8 in mavlink)
+    uint32 payload_type = 3; // A code that identifies the content of the tunnel payload (uint16 in mavlink)
+    uint32 payload_length = 4; // Length of valid data in payload (uint8 in mavlink, max 128)
+    repeated bytes payload = 5; // Fixed 128-byte payload data (32 uint32 values)
+}
+
+message SendTunnelMessageResponse {
+    TunnelResult tunnel_result = 1;
+}
+
+message SubscribeTunnelMessageRequest {}
+
+message TunnelMessageResponse {
+    TunnelMessage tunnel_message = 1; // The received TUNNEL message
+}
+
+// TUNNEL message data
+message TunnelMessage {
+    uint32 target_system = 1; // Target system ID (uint8 in mavlink)
+    uint32 target_component = 2; // Target component ID (uint8 in mavlink)
+    uint32 payload_type = 3; // A code that identifies the content of the tunnel payload (uint16 in mavlink)
+    uint32 payload_length = 4; // Length of valid data in payload (uint8 in mavlink, max 128)
+    //repeated uint32 payload = 5 [packed=true]; // Fixed 128-byte payload data (32 uint32 values)
+    repeated bytes payload = 5; // Fixed 128-byte payload data (32 uint32 values)
+}
+
+// Result type.
+message TunnelResult {
+    // Possible results returned for tunnel requests.
+    enum Result {
+        RESULT_UNKNOWN = 0; // Unknown result
+        RESULT_SUCCESS = 1; // Request was successful
+        RESULT_NO_SYSTEM = 2; // No system is connected
+        RESULT_CONNECTION_ERROR = 3; // Connection error
+        RESULT_BUSY = 4; // System is busy
+        RESULT_TIMEOUT = 5; // Request timed out
+        RESULT_INVALID_ARGUMENT = 6; // Invalid argument provided
+        RESULT_UNSUPPORTED = 7; // Operation not supported
+        RESULT_FAILED = 8; // Request failed
+    }
+
+    Result result = 1; // Result enum value
+    string result_str = 2; // Human-readable English string describing the result
+}

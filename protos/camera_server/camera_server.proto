@@ -352,6 +352,17 @@ message Information {
 message VideoStreaming {
     bool has_rtsp_server = 1; // True if the capture was successful
     string rtsp_uri = 2; // RTSP URI (e.g. rtsp://192.168.1.42:8554/live)
+    float framerate_hz = 3; // Frame rate in Hz
+    uint32 resolution_h = 4; // Horizontal resolution in pixels
+    uint32 resolution_v = 5; // Vertical resolution in pixels
+    uint32 bitrate_b_s = 6; // Bit rate in bits per second
+    uint32 rotation_deg = 7; // Video image rotation clockwise in degrees
+    uint32 hfov_deg = 8; // Horizontal field of view in degrees
+    string name = 9; // Stream name
+    uint32 stream_id = 10; // Stream ID (1 for first, 2 for second, etc.)
+    uint32 count = 11; // Number of streams available
+    VideoStreamType type = 12; // Type of stream
+    VideoStreamStatusFlags flags = 13; // Bitmap of stream status flags
 }
 
 // Position type in global coordinates.
@@ -406,6 +417,22 @@ message CameraServerResult {
 
     Result result = 1; // Result enum value
     string result_str = 2; // Human-readable English string describing the result
+}
+
+// Video stream types
+enum VideoStreamType {
+    VIDEO_STREAM_TYPE_RTSP = 0; // Stream is RTSP
+    VIDEO_STREAM_TYPE_RTP_UDP = 1; // Stream is RTP UDP (URI gives the port number)
+    VIDEO_STREAM_TYPE_TCP_MPEG = 2; // Stream is MPEG on TCP
+    VIDEO_STREAM_TYPE_MPEG_TS = 3; // Stream is MPEG TS (URI gives the port number)
+}
+
+// Stream status flags (Bitmap)
+enum VideoStreamStatusFlags {
+    VIDEO_STREAM_STATUS_FLAGS_NONE = 0; // No flags set
+    VIDEO_STREAM_STATUS_FLAGS_RUNNING = 1; // Stream is active (running)
+    VIDEO_STREAM_STATUS_FLAGS_THERMAL = 2; // Stream is thermal imaging
+    VIDEO_STREAM_STATUS_FLAGS_THERMAL_RANGE_ENABLED = 4; // Stream can report absolute thermal range
 }
 
 // Camera mode type.
