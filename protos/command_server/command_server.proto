@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package mavsdk.rpc.command_server;
+
+import "mavsdk_options.proto";
+
+option java_package = "io.mavsdk.command_server";
+option java_outer_classname = "CommandServerProto";
+
+// Provides handling of general MAVLink command interface
+service CommandServerService {
+    // Subscribe to any MAVLink command by command ID. Each request received should respond using RespondCommand.
+    rpc SubscribeCommand(SubscribeCommandRequest) returns(stream SubscribeCommandResponse) { option (mavsdk.options.async_type) = ASYNC; }
+    
+    // Respond to a MAVLink command from SubscribeCommand.
+    rpc RespondCommand(RespondCommandRequest) returns(RespondCommandResponse) { option (mavsdk.options.async_type) = SYNC; }
+    
+    // Send a MAVLink command to the system.
+    rpc SendCommand(SendCommandRequest) returns(SendCommandResponse) { option (mavsdk.options.async_type) = ASYNC; }
+    
+    // Send a MAVLink command and wait for acknowledgment.
+    rpc SendCommandAndWaitForAck(SendCommandAndWaitForAckRequest) returns(SendCommandAndWaitForAckResponse) { option (mavsdk.options.async_type) = SYNC; }
+}
+
+message SubscribeCommandRequest {
+    uint32 command_id = 1; // MAVLink command ID to subscribe to (0 for all commands)
+}
+
+message SubscribeCommandResponse {
+    MavlinkCommand result = 1;
+}
+
+message RespondCommandRequest {
+    CommandAck command_ack = 1;
+}
+
+message RespondCommandResponse {
+    CommandServerResult result = 1;
+}
+
+message SendCommandRequest {
+    MavlinkCommand command = 1; // The MAVLink command to send
+}
+
+message SendCommandResponse {
+    CommandServerResult result = 1;
+}
+
+message SendCommandAndWaitForAckRequest {
+    MavlinkCommand command = 1; // The MAVLink command to send
+    float timeout_s = 2; // Timeout in seconds
+}
+
+message SendCommandAndWaitForAckResponse {
+    CommandServerResult result = 1;
+    CommandAck command_ack = 2; // The received acknowledgment
+}
+
+// MAVLink command structure following MAV_CMD protocol
+message MavlinkCommand {
+    uint32 target_system = 1;
+    uint32 target_component = 2;
+    uint32 command = 3; // MAVLink command ID (e.g., MAV_CMD_NAV_TAKEOFF)
+    uint32 confirmation = 4; // Source system ID
+    float param1 = 5; // Parameter 1
+    float param2 = 6; // Parameter 2
+    float param3 = 7; // Parameter 3
+    float param4 = 8; // Parameter 4
+    float param5 = 9; // Parameter 5 (x position for location-based commands)
+    float param6 = 10; // Parameter 6 (y position for location-based commands)
+    float param7 = 11; // Parameter 7 (z position for location-based commands)
+}
+
+// Command acknowledgment structure following MAV_RESULT protocol
+message CommandAck {
+    uint32 command = 1; // MAVLink command that was acknowledged
+    CommandResult result = 2; // Result of the command
+    uint32 progress = 3; // Progress of command execution (0-100, optional)
+    int32 result_param2 = 4; // Additional result parameter (optional)
+    uint32 target_system = 5; // Target system ID
+    uint32 target_component = 6; // Target component ID
+}
+
+// MAVLink command result following MAV_RESULT enum
+enum CommandResult {
+    COMMAND_RESULT_ACCEPTED = 0; // Command is valid and was executed successfully
+    COMMAND_RESULT_TEMPORARILY_REJECTED = 1; // Command is valid but cannot be executed at this time
+    COMMAND_RESULT_DENIED = 2; // Command is invalid or not supported
+    COMMAND_RESULT_UNSUPPORTED = 3; // Command is not supported
+    COMMAND_RESULT_FAILED = 4; // Command is valid but execution has failed
+    COMMAND_RESULT_IN_PROGRESS = 5; // Command is being executed
+    COMMAND_RESULT_CANCELLED = 6; // Command has been cancelled
+    COMMAND_RESULT_COMMAND_LONG_ONLY = 7;
+    COMMAND_RESULT_COMMAND_INT_ONLY = 8;
+    COMMAND_RESULT_COMMAND_UNSUPPORTED_MAV_FRAME = 9;
+}
+
+// Result type for command server operations
+message CommandServerResult {
+    // Possible results returned for command server requests
+    enum Result {
+        RESULT_UNKNOWN = 0; // Unknown result
+        RESULT_SUCCESS = 1; // Command executed successfully
+        RESULT_NO_SYSTEM = 2; // No system connected
+        RESULT_CONNECTION_ERROR = 3; // Connection error
+        RESULT_BUSY = 4; // System is busy
+        RESULT_COMMAND_DENIED = 5; // Command was denied
+        RESULT_COMMAND_UNSUPPORTED = 6; // Command is not supported
+        RESULT_TIMEOUT = 7; // Command timed out
+        RESULT_WRONG_ARGUMENT = 8; // Command has wrong argument(s)
+    }
+
+    Result result = 1; // Result enum value
+    string result_str = 2; // Human-readable English string describing the result
+}
