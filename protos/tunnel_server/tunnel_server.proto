@@ -1,11 +1,11 @@
 syntax = "proto3";
 
-package mavsdk.rpc.tunnel;
+package mavsdk.rpc.tunnel_server;
 
 import "mavsdk_options.proto";
 
-option java_package = "io.mavsdk.tunnel";
-option java_outer_classname = "TunnelProto";
+option java_package = "io.mavsdk.tunnel_server";
+option java_outer_classname = "TunnelServerProto";
 
 /**
  * Allow sending and receiving TUNNEL mavlink messages.
@@ -13,7 +13,7 @@ option java_outer_classname = "TunnelProto";
  * The TUNNEL message allows for arbitrary data to be tunneled through the MAVLink protocol,
  * enabling custom communication between systems.
  */
-service TunnelService {
+service TunnelServerService {
     /*
      * Send a TUNNEL message with custom payload data.
      */
